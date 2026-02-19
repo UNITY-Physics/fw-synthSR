@@ -176,7 +176,7 @@ it does, but HOW it works in flywheel
 ### Description
 
 This gear is run at either the `Subject` or the `Session` level. It downloads the data for that subject/session and then runs the
-`recon-all-clinical` pipeline on it.
+`SynthSR` pipeline on it.
 
 After the pipeline is run, the output folder is zipped and saved into the analysis
 container.
@@ -195,7 +195,7 @@ A picture and description of the workflow
     A[T2w]:::input --> FW;
     FW((file-classifier)):::gear --> D2N;
     D2N((dcm2niix)):::gear --> MRR;
-    MRR((recon)):::gear --> SynthSR;
+    MRR((SynthSR)):::gear --> SynthSR;
     SynthSR((freesurfer)):::gear --> ANA;
     ANA[Analysis]:::container;
     
