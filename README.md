@@ -1,32 +1,112 @@
-# recon-all-clinical
+# SynthSR
 
-This gear runs recon-all-clinical which wraps SynthSR & SynthSeg tools ( https://github.com/BBillot/SynthSeg ) available in Freesurfer version 7.4.1. This is the out-of-the-box version that runs convolutiona neural networks for segmentation. 
+This gear runs SynthSR, a deep learning–based tool for synthesizing high-resolution T1-weighted images from heterogeneous MRI inputs.
+
+SynthSR is part of the SynthSeg framework (https://github.com/BBillot/SynthSeg) and is designed to produce standardized, 1 mm isotropic T1-weighted volumes from scans of varying contrast, resolution, and quality.
+
+---
 
 ## Overview
 
 [Usage](#usage)
 
-[FAQ](#faq)
+[Inputs](#inputs)
 
-### Summary
-Takes an isotropic image and runs recon-all-clinical on it. The output includes a volume estimation, a QC file, a cortical thickness estimation, a parcelation file, and a Freesurfer archive zip.
+[Outputs](#outputs)
 
-The output file labels are based on the BIDS standard, taking the input file name and appending the appropriate suffixes. For example if the input file is `sub-01_ses-01_T1w.nii.gz`, the output files will be named `sub-01_ses-01_T1w_seg.nii.gz`, `sub-01_ses-01_T1w_vol.csv`, `sub-01_ses-01_T1w_qc.csv`, `sub-01_ses-01_T1w_thickness.csv`, `sub-01_ses-01_T1w_parcelation.nii.gz`, and `sub-01_ses-01_T1w_freesurfer.zip`.
+[Cite](#cite)
 
-### Cite
+---
 
-**license:**
+## Summary
 
+This gear takes a structural MRI volume (any contrast, any resolution) and generates:
 
-**url:** <https://github.com/Nialljb/fw-freeSurfer-clinical-gear>
+- A synthesized 1 mm isotropic T1-weighted image
+- Optionally, a brain mask
+- Optional QC outputs (if enabled)
 
-**cite:**  
-SynthSeg: Domain Randomisation for Segmentation of Brain MRI Scans of any Contrast and Resolution
-B. Billot, D.N. Greve, O. Puonti, A. Thielscher, K. Van Leemput, B. Fischl, A.V. Dalca, J.E. Iglesias
+SynthSR harmonizes resolution and contrast across datasets, making it particularly useful for:
 
-Robust Segmentation of Brain MRI in the Wild with Hierarchical CNNs and no Retraining
-B. Billot, M. Colin, S.E. Arnold, S. Das, J.E. Iglesias
-MICCAI 2022  
+- Low-resolution scans
+- Multi-site datasets
+- Non-standard contrasts
+- Clinical or ultra-low-field MRI data
+- Preprocessing prior to segmentation or morphometry workflows
+
+The output is suitable for downstream processing with FreeSurfer, recon-any, SynthSeg, or other structural pipelines.
+
+---
+
+## Inputs
+
+- One 3D MRI volume (NIfTI format recommended)
+- Any contrast (T1w, T2w, FLAIR, mixed contrast)
+- Any voxel resolution
+- Whole-brain coverage recommended
+
+No prior skull-stripping is required.
+
+---
+
+## Outputs
+
+Output filenames follow BIDS-style conventions based on the input filename.
+
+For example, if the input file is:
+
+sub-01_ses-01_T2w.nii.gz
+
+The gear will generate:
+
+- sub-01_ses-01_T2w_synthsr.nii.gz — Synthesized 1 mm T1-weighted image
+- sub-01_ses-01_T2w_brainmask.nii.gz — Brain mask (if enabled)
+- sub-01_ses-01_T2w_qc.csv — Quality control metrics (if enabled)
+
+The synthesized image is:
+
+- 1 mm isotropic resolution
+- Bias-field corrected
+- Intensity normalized
+- Aligned to a canonical orientation
+
+---
+
+## Usage
+
+This gear is intended to be run at the acquisition level.
+
+Recommended input characteristics:
+
+- Full brain coverage
+- Minimal motion artifacts
+- 3D acquisition preferred (2D inputs are supported but may yield lower fidelity)
+
+Runtime depends on:
+- Input resolution
+- CPU vs GPU configuration
+- Available memory
+
+---
+
+## Notes
+
+- SynthSR performs contrast-agnostic super-resolution and synthesis.
+- The output is not a simple interpolation — it is generated via a trained convolutional neural network.
+- Extremely low SNR inputs may affect output quality.
+- The synthesized image should be visually inspected before downstream analysis.
+
+---
+
+## Cite
+
+If using SynthSR in published work, please cite:
+
+Billot et al., SynthSR: A Generative AI Approach for MRI Super-Resolution and Contrast Harmonization.
+
+And cite the SynthSeg repository:
+https://github.com/BBillot/SynthSeg
+
 
 ### Classification
 
@@ -61,33 +141,9 @@ MICCAI 2022
 ### Outputs
 * output
   * **Base**: file
-  * **Description**: segmentated file 
+  * **Description**: super-resolved file 
   * **Optional**: false
 
-* parcelation
-  * **Base**: file
-  * **Description**: parcelation file 
-  * **Optional**: true
-
-* vol
-  * **Base**: file
-  * **Description**: volume estimation file (csv)
-  * **Optional**: true
-
-* QC
-  * **Base**: file
-  * **Description**: QC file (csv)
-  * **Optional**: true
-  
-* Cortical Thickness
-  * **Base**: file
-  * **Description**: Thickness estimation file (csv)
-  * **Optional**: true
-
-* Freesurfer archive zip
-  * **Base**: file
-  * **Description**: archive of Freesurfer intermediary output (zip)
-  * **Optional**: true
 
 
 #### Metadata
@@ -139,8 +195,8 @@ A picture and description of the workflow
     A[T2w]:::input --> FW;
     FW((file-classifier)):::gear --> D2N;
     D2N((dcm2niix)):::gear --> MRR;
-    MRR((recon)):::gear --> RAC;
-    RAC((freesurfer)):::gear --> ANA;
+    MRR((recon)):::gear --> SynthSR;
+    SynthSR((freesurfer)):::gear --> ANA;
     ANA[Analysis]:::container;
     
     classDef container fill:#57d,color:#fff
@@ -155,9 +211,9 @@ Description of workflow
    1. file classifier
    2. dcm2niix
    3. Multi-Resolution Reconstruction (MRR) {for Hyperfine Swoop data}
-3. Run the recon-all-clinical gear
-4. Output data is saved in the container
-5. 
+3. Run the SynthSR gear
+4. Output data is saved in the acquisition container
+
 ### Use Cases
 
 ## FAQ
