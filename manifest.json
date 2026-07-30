@@ -25,7 +25,7 @@
     },
     "gear-builder": {
       "category": "analysis",
-      "image": "flywheel/synthsr:0.0.8"
+      "image": "flywheel/synthsr:0.0.9"
     },
     "kcl-app-binary": "app/main.sh",
     "kcl-app-modalities": [
@@ -96,5 +96,5 @@
   "name": "synthsr",
   "source": "https://www.science.org/doi/10.1126/sciadv.add3607",
   "url": "https://www.science.org/doi/10.1126/sciadv.add3607",
-  "version": "0.0.8"
+  "version": "0.0.9"
 }

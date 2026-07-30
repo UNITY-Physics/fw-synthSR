@@ -21,20 +21,27 @@ def parse_config(context):
     input_obj = context.get_input("input")
     # api_key = context.get_gear_api_key()
     fw = context.client
-    if input_obj["hierarchy"]["type"] != "acquisition":
-        raise ValueError("Input must be an acquisition-level file.")
+    input_parent, type_parent = None, None
     
-    acq_id = input_obj["hierarchy"]["id"]
-    acq = fw.get(acq_id)
-    log.info(f"acq label:  {acq.label}")
+    if input_obj["hierarchy"]["type"] == "acquisition":
+        #raise ValueError("Input must be an acquisition-level file.")
     
+        acq_id = input_obj["hierarchy"]["id"]
+        input_parent = fw.get(acq_id)
+        log.info(f"Acquisition label:  {input_parent.label}")
+        type_parent =  "acquisition"
 
+    elif input_obj["hierarchy"]["type"] == "analysis":
+        asys_id = input_obj["hierarchy"]["id"]
+        input_parent = fw.analyses.find_first(f"_id={asys_id}")
+        type_parent = "analysis"
+        
     # Get the subject id from the session id
     # & extract the subject container
     subject_id = input_container.parents['subject']
     subject_container = context.client.get(subject_id)
     subject = subject_container.reload()
-    print(f"subject label:  {subject.label}")
+    log.info(f"Subject label:  {subject.label}")
     subject_label = subject.label
 
     # Get the session id from the input file id
@@ -44,7 +51,7 @@ def parse_config(context):
     session = session_container.reload()
     session_label = session.label
     session_label = session_label.replace(" ", "_")
-    print(f"session label:  {session.label}")
+    log.info(f"Session label:  {session.label}")
     
 
     # -------------------  Get Acquisition label -------------------  #
@@ -63,4 +70,4 @@ def parse_config(context):
     log.info(f"Input label: {input_label}")
 
     # gear_inputs, 
-    return subject_label, session_label, input_label, acq
+    return subject_label, session_label, input_label, input_parent, type_parent

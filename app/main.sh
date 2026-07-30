@@ -22,7 +22,7 @@ source /usr/local/freesurfer/SetUpFreeSurfer.sh
 echo "permissions"
 ls -ltra /flywheel/v0/
 
-mkdir $FLYWHEEL_BASE/work
+mkdir -p $FLYWHEEL_BASE/work
 chmod 777 $FLYWHEEL_BASE/work
 ##############################################################################
 # Parse configuration
